@@ -58,6 +58,10 @@ COPY --chown=freebox:nodejs --from=builder /app/dist ./dist
 COPY --chown=freebox:nodejs --from=builder /app/dist-server ./dist-server
 
 # Environment variables with defaults
+ARG DASHBOARD_REPOSITORY
+ARG DASHBOARD_RUN
+ENV DASHBOARD_REPOSITORY=$DASHBOARD_REPOSITORY
+ENV DASHBOARD_RUN=$DASHBOARD_RUN
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV FREEBOX_TOKEN_FILE=/app/data/freebox_token.json

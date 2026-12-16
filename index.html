@@ -6,6 +6,11 @@
     <title>Freebox OS Ultra Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+      /* Keep page headers below the update banner without shifting modal headers. */
+      #dashboard-update + div > div > .sticky.top-0 { top: 4rem; }
+      @media (min-width: 640px) {
+        #dashboard-update + div > div > .sticky.top-0 { top: 3rem; }
+      }
       /* Custom scrollbar for dark theme */
       ::-webkit-scrollbar {
         width: 6px;

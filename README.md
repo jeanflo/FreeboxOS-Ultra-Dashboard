@@ -154,6 +154,10 @@ docker-compose up -d
 
 ### Mise a jour Docker
 
+Avec l’image `latest` publiée depuis `main`, le serveur consulte les publications Docker réussies du dépôt sur GitHub au maximum toutes les 15 minutes lorsque le tableau de bord est ouvert. Un bandeau indique si une image plus récente est disponible. La mise à jour reste manuelle.
+
+Après le déploiement, les onglets ouverts proposent **Actualiser** sous une minute ou au retour sur la page. Enregistrez vos modifications avant de recharger. Les installations compilées localement détectent le changement de version déployée sans consulter GitHub.
+
 ```bash
 # Production (image pre-construite)
 docker-compose pull
@@ -356,6 +360,12 @@ Pour tester depuis les sources avant publication, utilisez `docker compose -f do
 Avec un fichier Compose personnalisé, ajoutez `VITE_LOGO_DEV_TOKEN=${VITE_LOGO_DEV_TOKEN:-}` à la liste `environment` du service `freebox-dashboard`. En développement sans Docker, relancez `npm run dev`.
 
 La clé publique est visible dans le navigateur. Utilisez uniquement une clé publique `pk_`, jamais une clé secrète `sk_`.
+
+### Personnaliser le logo d’un appareil
+
+Cliquez sur un appareil dans le graphique réseau ou dans la liste d’accueil. Pour un répéteur, ouvrez **Modifier le logo**. Choisissez une marque par son domaine (par exemple `sony.com`), une image locale PNG, JPEG ou WebP de 256 Ko maximum, ou l’icône générique. Vérifiez l’aperçu puis cliquez sur **Enregistrer**. Le mode **Automatique** efface votre choix.
+
+Les préférences et images locales restent dans le stockage de ce navigateur. Elles sont associées à l’adresse MAC de l’appareil ou, à défaut, à son identifiant. Seule la recherche de marques nécessite une clé logo.dev. Le domaine saisi est transmis à logo.dev pour l’aperçu.
 
 ### Sans logos
 
