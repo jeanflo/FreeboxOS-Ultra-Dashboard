@@ -1,3 +1,4 @@
+import { wifiSignal } from '../utils/wifiSignal';
 import { repeaterLink, useRepeaterModal } from '../components/modals/RepeaterModal';
 import React, { useEffect, useRef, useMemo, useState, useCallback } from 'react';
 import {
@@ -359,6 +360,10 @@ const DeviceNode: React.FC<{
   const speedUp = device.active ? formatSpeed(rawUp) : '0 b/s';
   const cardHeight = isRepeaterNode ? REPEATER_CARD_HEIGHT : CARD_HEIGHT;
   const bandLabel = device.connection === 'wifi' ? formatBandBadge(device.accessPoint?.band) : null;
+  const signal = device.active && device.connection === 'wifi' ? device.accessPoint?.signal : undefined;
+  const quality = wifiSignal(signal);
+  const wifiLabel = quality ? `Wi-Fi · ${quality.label} (${signal} dBm)`
+    : device.active ? 'Wi-Fi · Signal indisponible' : 'Wi-Fi · Hors ligne';
   const formattedMac = device.mac ? device.mac.toUpperCase() : null;
 
   const tooltip = [
@@ -367,7 +372,7 @@ const DeviceNode: React.FC<{
     formattedMac,
     parentName ? `Connecté via ${parentName}` : undefined,
     bandLabel ? `Bande ${bandLabel}` : undefined,
-    device.accessPoint?.signal != null ? `Signal ${device.accessPoint.signal} dBm` : undefined,
+    device.connection === 'wifi' ? wifiLabel : undefined,
   ]
     .filter(Boolean)
     .join(' • ');
@@ -437,7 +442,7 @@ const DeviceNode: React.FC<{
         </span>
         {isRepeaterNode && (
           <span className="text-center text-[9px] px-1.5 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30 font-medium leading-none">
-            {device.isRepeater && <>{repeaterLink(device)} · </>}{childCount} appareil{childCount > 1 ? 's' : ''}
+            {device.isRepeater && <>{repeaterLink(device, false)} · </>}{childCount} appareil{childCount > 1 ? 's' : ''}
           </span>
         )}
         {device.ip && (
@@ -450,7 +455,13 @@ const DeviceNode: React.FC<{
         )}
         <div className="flex items-center gap-1 text-[9px] leading-tight">
           {device.connection === 'unknown' ? null : device.connection === 'wifi' ? (
-            <Wifi size={8} className={device.active ? 'text-blue-400' : 'text-gray-600'} />
+            <Wifi
+              size={12}
+              strokeWidth={2.5}
+              role="img"
+              aria-label={wifiLabel}
+              className={device.active ? quality?.color ?? 'text-blue-400' : 'text-gray-600'}
+            />
           ) : (
             <Cable size={8} className={device.active ? 'text-emerald-400' : 'text-gray-600'} />
           )}
