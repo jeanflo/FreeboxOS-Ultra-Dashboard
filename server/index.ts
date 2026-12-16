@@ -1,5 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
+import { createHash } from 'node:crypto';
+import { createUpdateCheck } from './services/dashboardUpdates.js';
 import { readFileSync } from 'node:fs';
 import { publicLogoToken } from '../src/utils/logoDev.js';
 import cors from 'cors';
@@ -84,9 +86,18 @@ if (process.env.NODE_ENV === 'production') {
   // Read once per container. An explicit empty value disables a baked-in key.
   const runtimeToken = process.env.VITE_LOGO_DEV_TOKEN;
   const template = readFileSync(path.join(distPath, 'index.html'), 'utf8');
-  const html = runtimeToken === undefined ? template : template.replace(
+  const installed = Number(process.env.DASHBOARD_RUN || 0);
+  const checkPublication = createUpdateCheck(process.env.DASHBOARD_REPOSITORY || '', installed);
+  const build = createHash('sha256').update(template).update(readFileSync(__filename))
+    .update(String(installed)).digest('hex').slice(0, 20);
+  app.get('/api/dashboard/version', async (_req, res) => {
+    res.set('Cache-Control', 'no-store').json({ build, publication: await checkPublication() });
+  });
+  const html = template.replace(
     '</head>',
-    `<meta name="logo-dev-token" content="${publicLogoToken(runtimeToken)}"></head>`
+    `<meta name="dashboard-build" content="${build}">` +
+    (runtimeToken === undefined ? '' : `<meta name="logo-dev-token" content="${publicLogoToken(runtimeToken)}">`) +
+    '</head>'
   );
   const serveDashboard = (_req: express.Request, res: express.Response) => {
     res.set('Cache-Control', 'no-cache').type('html').send(html);

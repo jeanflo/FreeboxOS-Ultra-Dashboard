@@ -154,6 +154,10 @@ docker-compose up -d
 
 ### Mise a jour Docker
 
+Avec l’image `latest` publiée depuis `main`, le serveur consulte les publications Docker réussies du dépôt sur GitHub au maximum toutes les 15 minutes lorsque le tableau de bord est ouvert. Un bandeau indique si une image plus récente est disponible. La mise à jour reste manuelle.
+
+Après le déploiement, les onglets ouverts proposent **Actualiser** sous une minute ou au retour sur la page. Enregistrez vos modifications avant de recharger. Les installations compilées localement détectent le changement de version déployée sans consulter GitHub.
+
 ```bash
 # Production (image pre-construite)
 docker-compose pull
