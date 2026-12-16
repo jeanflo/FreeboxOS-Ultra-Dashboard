@@ -1,3 +1,4 @@
+import { useTooltipTrigger } from '../../hooks/useTooltipTrigger';
 import React, { useState, useRef, useEffect } from 'react';
 
 interface TooltipProps {
@@ -7,9 +8,9 @@ interface TooltipProps {
 }
 
 export const Tooltip: React.FC<TooltipProps> = ({ content, children, position = 'top' }) => {
-  const [isVisible, setIsVisible] = useState(false);
+  const { visible: isVisible, trigger } = useTooltipTrigger<HTMLSpanElement>();
   const [coords, setCoords] = useState({ top: 0, left: 0 });
-  const triggerRef = useRef<HTMLSpanElement>(null);
+  const triggerRef = trigger.ref;
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,7 +40,10 @@ export const Tooltip: React.FC<TooltipProps> = ({ content, children, position = 
           break;
       }
 
-      setCoords({ top, left });
+      setCoords({
+        top: Math.max(8, Math.min(top, window.innerHeight - tooltipRect.height - 8)),
+        left: Math.max(8, Math.min(left, window.innerWidth - tooltipRect.width - 8)),
+      });
     }
   }, [isVisible, position]);
 
@@ -53,17 +57,16 @@ export const Tooltip: React.FC<TooltipProps> = ({ content, children, position = 
   return (
     <>
       <span
-        ref={triggerRef}
-        onMouseEnter={() => setIsVisible(true)}
-        onMouseLeave={() => setIsVisible(false)}
-        className="inline-flex"
+        {...trigger}
+        aria-label={content}
+        className="inline-flex max-md:p-2 max-md:-m-2"
       >
         {children}
       </span>
       {isVisible && (
         <div
           ref={tooltipRef}
-          className="fixed z-50 px-2 py-1 text-xs text-white bg-gray-800 rounded shadow-lg whitespace-nowrap"
+          className="fixed z-50 px-2 py-1 text-xs text-white bg-gray-800 rounded shadow-lg max-w-[90vw] w-max pointer-events-none"
           style={{ top: coords.top, left: coords.left }}
         >
           {content}

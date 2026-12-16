@@ -34,6 +34,7 @@ const formatDate = (dateStr: string): string => {
 export const UptimeGrid: React.FC<UptimeGridProps> = ({
   uptimeSeconds
 }) => {
+  const [dayInfo, setDayInfo] = React.useState('');
   const { recordUptime, getHistoryForDisplay } = useUptimeStore();
 
   // Record uptime when it changes
@@ -94,6 +95,9 @@ export const UptimeGrid: React.FC<UptimeGridProps> = ({
         {historyData.map((day, i) => (
           <div
             key={i}
+            onPointerDown={e => {
+              if (e.pointerType === 'touch') setDayInfo(e.currentTarget.title);
+            }}
             className={`h-7 rounded transition-all hover:scale-110 cursor-help flex items-center justify-center ${
               day.status === 'up'
                 ? 'bg-emerald-500/80 hover:bg-emerald-400'
@@ -120,6 +124,7 @@ export const UptimeGrid: React.FC<UptimeGridProps> = ({
         ))}
       </div>
 
+      {dayInfo && <p role="status" className="text-center text-xs text-gray-300">{dayInfo}</p>}
       {/* Labels */}
       <div className="flex justify-between text-[10px] text-gray-500 font-mono mt-1">
         <span>30 jours</span>
